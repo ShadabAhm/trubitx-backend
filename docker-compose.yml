@@ -1,0 +1,31 @@
+version: "3.9"
+
+services:
+  db:
+    image: postgres:15
+    container_name: trubitx_db
+    restart: always
+    environment:
+      POSTGRES_USER: trubitx_user
+      POSTGRES_PASSWORD: trubitx_pass
+      POSTGRES_DB: trubitx_db
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+
+  api:
+    build: .
+    container_name: trubitx_api
+    restart: always
+    depends_on:
+      - db
+    environment:
+      DATABASE_URL: postgresql://trubitx_user:trubitx_pass@localhost:5432/trubitx_db
+    ports:
+      - "8000:8000"
+    volumes:
+      - .:/app
+
+volumes:
+  postgres_data:
